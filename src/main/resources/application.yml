@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+ai:
+  api:
+    key: ${AI_API_KEY:}
+    url: ${AI_API_URL:https://api.deepseek.com}
+    model: ${AI_MODEL:deepseek-chat}
+    endpoint: ${AI_ENDPOINT:/v1/chat/completions}
+
+debate:
+  max-messages: 50
+  arbitration-pause-seconds: 30
