@@ -33,7 +33,6 @@ build/
 # Spring Boot
 src/main/resources/application-local.yml
 src/main/resources/application-dev.yml
-src/test/resources/
 
 # OS
 .DS_Store

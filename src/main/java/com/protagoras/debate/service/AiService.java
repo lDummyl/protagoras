@@ -23,6 +23,10 @@ public class AiService {
         this.webClient = webClientBuilder.baseUrl(aiProperties.getUrl()).build();
     }
 
+    public Mono<String> chat(String prompt) {
+        return callAi(prompt);
+    }
+
     public Mono<String> generateArbitration(List<Message> messages) {
         return callAi(buildArbitrationPrompt(messages));
     }
@@ -32,9 +36,17 @@ public class AiService {
     }
 
     private Mono<String> callAi(String prompt) {
+        return callAiRaw(prompt).map(ar -> ar.content());
+    }
+
+    public Mono<AiResponse> chatWithUsage(String prompt) {
+        return callAiRaw(prompt);
+    }
+
+    private Mono<AiResponse> callAiRaw(String prompt) {
         Map<String, Object> body = new HashMap<>();
         body.put("model", aiProperties.getModel());
-        body.put("max_tokens", 500);
+        body.put("max_tokens", 2000);
         body.put("messages", List.of(Map.of("role", "user", "content", prompt)));
 
         return webClient.post()
@@ -44,20 +56,35 @@ public class AiService {
             .bodyValue(body)
             .retrieve()
             .bodyToMono(Map.class)
-            .map(this::extractContent)
+            .map(this::extract)
             .timeout(Duration.ofSeconds(30));
     }
 
     @SuppressWarnings("unchecked")
-    private String extractContent(Map<String, Object> response) {
+    private AiResponse extract(Map<String, Object> response) {
+        Map<String, Object> usage = (Map<String, Object>) response.get("usage");
+        int promptTokens = 0;
+        int completionTokens = 0;
+        if (usage != null) {
+            promptTokens = ((Number) usage.getOrDefault("prompt_tokens", 0)).intValue();
+            completionTokens = ((Number) usage.getOrDefault("completion_tokens", 0)).intValue();
+        }
+
+        String content = "No response";
         List<Map<String, Object>> choices = (List<Map<String, Object>>) response.get("choices");
         if (choices != null && !choices.isEmpty()) {
             Map<String, Object> msg = (Map<String, Object>) choices.get(0).get("message");
             if (msg != null && msg.get("content") != null) {
-                return (String) msg.get("content");
+                content = (String) msg.get("content");
             }
         }
-        return "No response";
+        return new AiResponse(content, promptTokens, completionTokens);
+    }
+
+    public record AiResponse(String content, int promptTokens, int completionTokens) {
+        public double costUsd() {
+            return promptTokens / 1_000_000.0 * 0.14 + completionTokens / 1_000_000.0 * 0.28;
+        }
     }
 
     private String buildArbitrationPrompt(List<Message> messages) {
