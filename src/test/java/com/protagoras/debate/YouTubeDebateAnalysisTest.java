@@ -31,4 +31,15 @@ class YouTubeDebateAnalysisTest {
         assertNotNull(result.analysis());
         assertFalse(result.analysis().isEmpty());
     }
+
+    @Test
+    void analyzeScienceZombieDebate() throws Exception {
+        var result = youtubeAnalysisService.analyzeFromSubtitles("jJkBKNicKVc");
+
+        assertNotNull(result.analysis());
+        assertFalse(result.analysis().isEmpty());
+        assertTrue(result.ratingB() > result.ratingA(),
+            "Ведущий (Участник 2) должен быть убедительнее гостя (Участник 1). "
+            + "Рейтинг: " + result.ratingA() + " vs " + result.ratingB());
+    }
 }
