@@ -5,8 +5,15 @@ ai:
   api:
     key: ${AI_API_KEY:}
     url: ${AI_API_URL:https://api.deepseek.com}
-    model: ${AI_MODEL:deepseek-chat}
+    model: ${AI_MODEL:deepseek-v4-flash}
     endpoint: ${AI_ENDPOINT:/v1/chat/completions}
+
+minimax:
+  api:
+    key: ${MINIMAX_API_KEY:}
+    url: https://api.minimax.io
+    model: MiniMax-M3
+    endpoint: /v1/chat/completions
 
 debate:
   max-messages: 50
